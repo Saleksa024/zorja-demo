@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="sr-Latn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Zorja: Prestigni zoru</title>
+<meta name="description" content="Na 46 kilometara od Severnog pola zora ide 12 km/h. To je tempo čoveka.">
+<!-- Šta se vidi kad se veza pošalje u poruci (Viber, WhatsApp, Messenger). Slika mora da ima punu javnu adresu. -->
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://saleksa024.github.io/zorja-demo/">
+<meta property="og:title" content="Zorja: Prestigni zoru">
+<meta property="og:description" content="Na 46 kilometara od Severnog pola zora ide 12 km/h. To je tempo čoveka.">
+<meta property="og:image" content="https://saleksa024.github.io/zorja-demo/deljenje.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230c0724'/%3E%3Cpath d='M12 38a20 20 0 0 1 40 0zM6 42h52v4H6zM14 50h36v4H14z' fill='%23ff5a1a'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="stil.css">
+</head>
+<body>
+<header id="vrh">
+  <a class="znak" href="#pocetak" aria-label="Zorja, početak"><svg viewBox="0 0 64 40" aria-hidden="true"><path d="M8 24a24 24 0 0 1 48 0z"/><path d="M0 29h64v3.500H0zM8 36h48v3H8z"/></svg>Zorja</a>
+  <nav aria-label="Glavni meni"><a href="#krug">Krug</a><a href="#start">Trči</a><a href="#djon">Patika</a><a href="#prijava">Prijava</a></nav>
+  <button id="kom" aria-pressed="false">Zašto ovako?</button>
+</header>
+<canvas id="gl" aria-hidden="true"></canvas>
+
+<main>
+<section id="pocetak">
+  <h1><span>Prestigni</span> <span>zoru</span></h1>
+  <div class="uzivo prednje">
+    <p class="malo">Upravo sviće</p><p class="grad" id="grad">...</p><p id="gradOpis"></p></div>
+  <p class="poziv prednje">Zora tamo juri <b id="gradBrzina">1.000</b> km/h. Postoji jedno mesto na planeti gde ide samo 12. Skroluj do njega.</p>
+  <aside class="kom"><b>Prvo ime, pa jedna činjenica.</b> Nike je grčka boginja pobede, pa sam uzeo slovensku boginju zore. Onda sam tražio nešto istinito što se ne zaboravlja. Grad i svetla su stvarni: otvori stranu uveče i videćeš drugi deo sveta.</aside>
+</section>
+
+<section id="brzina"><span class="sidro" id="tvoj-grad"></span><div class="lepi">
+  <div class="natpisi prednje" id="natpisi" aria-live="polite"></div>
+  <p class="oznaka prednje" id="oznaka" aria-hidden="true"></p>
+  <p class="broj prednje"><span id="broj">1.670</span><small>km/h</small></p>
+  <aside class="kom"><b>Broj ne priča o brzini, nego je pokazuje.</b> Slova su široka kad zora juri, a sužavaju se kako usporava. Ti skrolom voziš kameru ka polu, pa do odgovora dolaziš svojom rukom. Usput svratiš u svoj grad, jer ista linija zore tog jutra prolazi i kroz njega i kroz pol.</aside>
+</div></section>
+
+<section id="krug"><div class="lepi">
+  <div class="tekst prednje"><h2>Ovde zora ide tvojim tempom</h2>
+    <p>Trčiš ka zapadu, a Zemlja se okreće ka istoku. Kad su te dve brzine iste, sunce stoji u mestu ceo dan.</p>
+    <label for="tempo">Tvoj tempo: <output id="tempoIspis">5:00</output> min/km</label>
+    <input type="range" id="tempo" min="210" max="480" step="5" value="300">
+    <dl><div><dt>Brzina</dt><dd id="kBrzina"></dd></div><div><dt>Od pola</dt><dd id="kPol"></dd></div><div><dt>Krug</dt><dd id="kKrug"></dd></div></dl></div>
+  <aside class="kom"><b>Računica je cela ideja.</b> Crtice na krugu se okreću sa ledom, a trkač stoji u odnosu na sunce. Brži tempo znači širi krug. To je formula, ali se oseti rukom, bez ijedne formule na ekranu.</aside>
+</div></section>
+
+<section id="trci"><span class="sidro" id="start"></span><div class="lepi" id="staza">
+  <canvas id="trkac" aria-hidden="true"></canvas>
+  <div class="igra prednje" id="igra">
+    <div class="rez"><h2 id="igraNaslov">Zadrži zoru</h2><p id="igraTekst">Drži dugme ili razmak da ubrzaš. Padneš li ispod 12 km/h, sunce zalazi.</p></div>
+    <div class="mer"><p class="sat"><span id="satIgre">0,0</span> s</p>
+      <div class="traka" aria-hidden="true"><i class="zona"></i><i class="kaz" id="kaz"></i></div><p class="vr"><span id="vIgre">12,0</span> km/h <em id="dah"></em></p></div>
+    <button id="drzi">Drži da trčiš</button><button id="zvuk" aria-pressed="false">Uključi zvuk</button>
+  </div>
+  <aside class="kom"><b>Reklama kaže da možeš. Igra te natera da probaš.</b> Kamera pada iz orbite na led bez ijednog reza. Trkač je silueta, jer to treba da budeš ti. Jedino što ima boju su patike.</aside>
+</div></section>
+
+<section id="djon">
+  <div class="dt"><h2>365 svitanja u jednom đonu</h2>
+    <p>Svaki čep na đonu je jedan sat u godini tvog grada. Peta je januar, prsti su decembar. Što je sunce više, čep je viši.</p>
+    <label for="izborGrada">Tvoj grad</label><input id="izborGrada" list="spisakGradova" autocomplete="off" value="Subotica"><datalist id="spisakGradova"></datalist>
+    <div class="brzi" id="brzi" role="group" aria-label="Primeri gradova"></div>
+    <p class="cin" id="cinjenica" aria-live="polite"></p>
+    <a class="let" href="#tvoj-grad">Pogledaj zoru iznad tog grada</a>
+    <aside class="kom"><b>Proizvod dolazi tek peti.</b> Prvo razlog, pa patika. Šara nije ukras nego podatak: kupac bira grad, a sunce tog grada pravi oblik. Probaj Tromse: zimi nema dana, a leti nema noći.</aside></div>
+  <div class="dp"><canvas id="djonGl" tabindex="0" aria-label="Par đonova, vuci da okreneš"></canvas><p class="vodic" id="vodic">Vuci da okreneš</p></div>
+</section>
+
+<section id="prijava">
+  <div class="pt"><h2>24&nbsp;trkača, 24&nbsp;sata, jedan&nbsp;krug</h2>
+    <p>Štafeta kreće 20. marta 2027. u <span id="pocetakTrke">21:29</span>, u minut kad počinje proleće. Svako trči jedan sat i predaje sunce sledećem.</p>
+    <p class="odb" id="odbrojavanje"></p>
+    <aside class="kom"><b>Kraj mora da ostane u ruci.</b> Karta spaja sve što je posetilac izabrao usput: tempo, grad i sat. To je slika koju neko podeli, a ne dugme „Kupi odmah“.</aside></div>
+  <div class="brojcanik" id="brojcanik"></div>
+  <div class="kartica"><canvas id="karta" width="900" height="1260" role="img" aria-label="Tvoja startna karta"></canvas>
+    <label for="ime">Ime na karti</label><input id="ime" maxlength="18" placeholder="Tvoje ime" autocomplete="off"><button id="preuzmi">Preuzmi kartu</button></div>
+</section>
+</main>
+<footer><p class="veliko">Zora je otišla dalje.<br><span id="dokle"></span></p>
+  <p>Zorja ne postoji. Ovo je vežba: marka, trka i patika su izmišljene, a brzina zore, izlasci sunca i ravnodnevica su stvarni. Gradovi: GeoNames. Kopno: Natural Earth. Slova: Anybody i Instrument Sans.</p></footer>
+<script src="zorja.js"></script>
+</body>
+</html>

@@ -1,0 +1,206 @@
+/* ===== Zorja =====
+   Cela strana je jedno svitanje: noć iz orbite, vatra na ledu, svetlo nebo, podne, pa opet noć.
+   Slojevi: 1 = naslov, 2 = planeta i led (canvas), 3 = tekst, 4 = delovi posle leda sa svojom podlogom. */
+@font-face{font-family:Anybody;src:url(fontovi/anybody-latin-ext-standard-normal.woff2) format("woff2");font-weight:100 900;font-stretch:50% 150%;unicode-range:U+0100-02BA,U+1E00-1E9F,U+20A0-20C0}
+@font-face{font-family:Anybody;src:url(fontovi/anybody-latin-standard-normal.woff2) format("woff2");font-weight:100 900;font-stretch:50% 150%;unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:Instrument;src:url(fontovi/instrument-sans-latin-ext-standard-normal.woff2) format("woff2");font-weight:400 700;font-stretch:75% 100%;unicode-range:U+0100-02BA,U+1E00-1E9F}
+@font-face{font-family:Instrument;src:url(fontovi/instrument-sans-latin-standard-normal.woff2) format("woff2");font-weight:400 700;font-stretch:75% 100%;unicode-range:U+0000-00FF,U+2000-206F}
+:root{--noc:#0c0724;--vatra:#ff5a1a;--svetlo:#fff3e2;--nebo:#c9e7ff;--podne:#ffc400;--tamno:#170a3a;--m:clamp(18px,3.2vw,56px);--v:var(--svetlo)}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--noc);color:var(--svetlo);font:500 clamp(17px,1.25vw,21px)/1.45 Instrument,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.broj,.grad,.znak,.veliko,.sat{font-family:Anybody,sans-serif;font-weight:900;margin:0;line-height:.86;letter-spacing:-.035em}
+h2{font-size:clamp(42px,6vw,108px);font-stretch:88%;text-wrap:balance}
+p{margin:0;text-wrap:pretty}
+a{color:inherit}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid currentColor;outline-offset:4px}
+#gl{position:fixed;inset:0;width:100%;height:100%;z-index:2;pointer-events:none;opacity:0;transition:opacity 1.4s}
+#gl.spremno{opacity:1}
+.prednje{z-index:3}
+
+/* ===== Vrh ===== */
+#vrh{position:fixed;inset:0 0 auto;z-index:9;display:flex;align-items:center;gap:clamp(16px,2vw,34px);padding:18px var(--m);color:var(--v);transition:color .4s;pointer-events:none}
+#vrh{background:var(--vb,transparent)}
+main::before{content:"";position:fixed;inset:0 0 auto;height:110px;z-index:2;pointer-events:none;background:linear-gradient(#0c072499,#0c072400);opacity:var(--sen,1);transition:opacity .4s} /* potamni planetu ispod menija */
+#vrh>*{pointer-events:auto}
+.znak{display:flex;align-items:center;gap:10px;font-size:27px;font-stretch:135%;text-decoration:none;margin-right:auto;line-height:1}
+.znak svg{width:38px;fill:currentColor}
+#vrh nav{display:flex;gap:clamp(14px,1.8vw,30px)}
+#vrh nav a{text-decoration:none;font-weight:600}
+#vrh nav a:hover{text-decoration:underline;text-underline-offset:6px}
+#kom{background:none;border:2px solid currentColor;border-radius:99px;padding:6px 16px;font-weight:600}
+#kom[aria-pressed=true]{background:var(--v);color:var(--vt,var(--noc));border-color:var(--v)}
+
+/* Komentar autora: objašnjenje odluke, vidi se samo kad se uključi */
+aside.kom{display:none;position:absolute;right:var(--m);top:92px;z-index:8;width:min(370px,calc(100vw - 2*var(--m)));background:#fff;color:var(--tamno);padding:18px 20px 20px;font-size:17px;line-height:1.42;transform:rotate(-1.1deg)}
+aside.kom b{display:block;font-size:20px;line-height:1.2;margin-bottom:6px}
+.sa-kom aside.kom{display:block}
+#pocetak .kom{top:auto;bottom:5vh;right:auto;left:43%;width:min(350px,25vw)}
+#krug .kom{top:50%;left:73.5%;right:auto;width:330px;transform:translate(-50%,-50%) rotate(-1.1deg)} /* u praznoj sredini kruga */
+#trci .kom{top:auto;bottom:5vh;right:auto;left:var(--m)}
+#djon .kom,#prijava .kom{position:static;margin-top:30px}
+
+/* ===== Početak: naslov stoji IZA planete (sloj 1), zato sunce izlazi preko slova ===== */
+#pocetak{position:relative;overflow:clip;height:100vh;height:100svh;min-height:560px}
+h1{position:absolute;z-index:1;left:var(--m);right:var(--m);top:12vh;font-size:min(20.3vw,36vh);font-stretch:85%;line-height:.86;color:var(--svetlo);letter-spacing:-.045em}
+h1 span{display:block}
+h1 span+span{text-align:right}
+.uzivo{position:absolute;left:var(--m);bottom:5vh;max-width:min(52vw,760px)}
+.uzivo::before,.poziv::before{content:"";position:absolute;inset:-60px -120px -80px -120px;z-index:-1;background:radial-gradient(closest-side,#0c0724cc,#0c072400)} /* da svetla gradova ne smetaju slovima */
+.malo{font-weight:600}
+.grad{font-size:clamp(34px,4.9vw,88px);font-stretch:84%;margin:8px 0 10px;line-height:.9;font-weight:800}
+.poziv{position:absolute;right:var(--m);bottom:5vh;max-width:21em}
+.poziv b{font-weight:700}
+
+/* ===== Lepljivi odeljci: visina odeljka = koliko skrola traje scena ===== */
+#brzina,#krug,#trci{position:relative}
+#brzina{height:720vh}
+#krug{height:250vh}
+#trci{height:330vh}
+.lepi{position:sticky;top:0;z-index:3;height:100vh;height:100svh;overflow:hidden}
+.broj{position:absolute;left:calc(var(--m) - .035em);bottom:3.5vh;font-size:min(20.6vw,48vh);line-height:.74;white-space:nowrap;letter-spacing:-.05em;font-variant-numeric:tabular-nums}
+.broj small{font:600 clamp(18px,2vw,32px)/1 Instrument,sans-serif;letter-spacing:0;margin-left:.35em}
+.natpisi{position:absolute;left:var(--m);top:17vh;width:min(35vw,600px)}
+.natpisi div{position:absolute;inset:0 auto auto 0;opacity:0;transform:translateY(26px);transition:opacity .12s,transform .3s}
+.natpisi div.da{opacity:1;transform:none;transition:opacity .35s .1s,transform .5s .08s cubic-bezier(.2,.8,.2,1)}
+.natpisi div.pre{transform:translateY(-26px)}
+.natpisi b{display:block;font:900 clamp(34px,4.1vw,72px)/.92 Anybody,sans-serif;font-stretch:88%;letter-spacing:-.03em;margin-bottom:14px}
+
+.natpisi div:nth-child(4)::before{content:"";position:absolute;inset:-70px -150px -60px -120px;z-index:-1;background:radial-gradient(closest-side,#0c0724e6 35%,#0c072400)} /* izbliza su svetla gradova tačno iza teksta */
+
+#brzina .lepi{transition:color .5s}
+#brzina .lepi.ledeno,#krug .lepi{color:var(--tamno)} /* led je svetao, pa tekst mora da bude taman */
+.sidro{position:absolute;top:95vh}
+#tvoj-grad{top:186vh} /* mesto na skrolu gde je kamera najbliže izabranom gradu (0,3 od 620vh) */
+.oznaka{position:absolute;left:0;top:0;opacity:0;white-space:nowrap;pointer-events:none;font:800 clamp(19px,1.7vw,30px)/1 Anybody,sans-serif;font-stretch:88%;letter-spacing:-.01em;text-shadow:0 0 14px #0c0724,0 0 4px #0c0724}
+#krug .tekst{position:absolute;left:var(--m);top:50%;transform:translateY(-50%);width:min(44vw,640px)}
+#krug .tekst p{margin:22px 0 26px;max-width:28em}
+label{display:block;font-weight:600}
+input[type=range]{appearance:none;width:100%;max-width:480px;height:44px;background:none;margin:2px 0 14px;display:block;cursor:grab}
+#krug label,#krug .tekst p,#krug dt{font-weight:600}
+input[type=range]::-webkit-slider-runnable-track{height:6px;background:currentColor;border-radius:3px}
+input[type=range]::-moz-range-track{height:6px;background:currentColor;border-radius:3px}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:34px;height:34px;border-radius:50%;background:var(--vatra);border:4px solid var(--svetlo);margin-top:-14px}
+input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;background:var(--vatra);border:4px solid var(--svetlo)}
+dl{display:flex;gap:clamp(20px,2.6vw,44px);margin:0}
+dd{margin:0;font:800 clamp(24px,2.5vw,42px)/1.1 Anybody,sans-serif;font-stretch:84%;letter-spacing:-.02em;white-space:nowrap}
+
+/* ===== Igra ===== */
+#trkac{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.igra{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity .4s,visibility .4s}
+.igra.da{opacity:1;visibility:visible}
+.rez{position:absolute;left:var(--m);top:13vh;width:min(520px,86vw)}
+.rez p{margin-top:16px;max-width:24em}
+.mer{position:absolute;right:var(--m);top:13vh;width:min(330px,40vw);text-align:right}
+.sat{font-size:clamp(54px,7.4vw,130px);font-stretch:70%;font-variant-numeric:tabular-nums;white-space:nowrap}
+.traka{position:relative;height:16px;background:#0006;margin:16px 0 8px;border-radius:8px}
+.zona{position:absolute;top:0;bottom:0;left:50%;width:20%;background:var(--vatra);border-radius:8px}
+.kaz{position:absolute;top:-7px;bottom:-7px;width:6px;margin-left:-3px;background:#fff;border-radius:3px}
+.vr em{font-style:normal;display:block;min-height:1.45em}
+#drzi{position:absolute;left:50%;bottom:4.5vh;transform:translateX(-50%);background:var(--vatra);color:#1a0838;border:0;border-radius:99px;font:800 clamp(20px,1.7vw,28px)/1 Anybody,sans-serif;padding:24px 42px;touch-action:none;user-select:none;-webkit-user-select:none;white-space:nowrap}
+#drzi.pritisnut{background:#fff;transform:translateX(-50%) scale(.95)}
+#zvuk{position:absolute;right:var(--m);bottom:5.5vh;background:none;border:0;text-decoration:underline;text-underline-offset:5px;padding:12px 0;font-weight:600}
+
+/* ===== Đon ===== */
+#djon{position:relative;z-index:4;background:var(--nebo);color:var(--tamno);min-height:100vh;display:grid;grid-template-columns:5fr 7fr;align-items:center}
+.dt{padding:110px 0 60px var(--m)}
+.dt h2+p{margin:20px 0 22px;max-width:27em}
+#izborGrada,#ime{width:min(400px,100%);font:800 clamp(24px,2.2vw,36px)/1.1 Anybody,sans-serif;font-stretch:88%;background:none;border:0;border-bottom:4px solid currentColor;padding:10px 0 8px;margin-top:4px;border-radius:0}
+#izborGrada:focus,#ime:focus{outline:0;border-color:var(--vatra)}
+#ime::placeholder{color:inherit;opacity:.62}
+.brzi{display:flex;flex-wrap:wrap;gap:8px 20px;margin:12px 0 16px}
+.brzi button{background:none;border:0;padding:6px 0;font-weight:600;text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:2px}
+.brzi button:hover{text-decoration-color:var(--vatra)}
+.cin{max-width:27em;font-size:1.12em;line-height:1.4;min-height:2.8em}
+.let{display:inline-block;margin-top:8px;font-weight:700;text-underline-offset:6px;text-decoration-thickness:3px;text-decoration-color:var(--vatra)}
+.dp{position:relative;height:100vh;min-height:620px;min-width:0}
+#djonGl{width:100%;height:100%;display:block;cursor:grab;touch-action:pan-y}
+#djonGl:active{cursor:grabbing}
+.vodic{position:absolute;right:var(--m);bottom:34px;font-weight:600;pointer-events:none;text-align:right}
+
+/* ===== Prijava ===== */
+#prijava{position:relative;z-index:4;background:var(--podne);color:var(--tamno);padding:120px var(--m) 110px;display:grid;grid-template-columns:7fr 5fr;gap:50px 70px;align-items:start}
+.pt p{margin-top:24px;max-width:30em}
+.pt .odb{font:800 clamp(22px,2.1vw,34px)/1.1 Anybody,sans-serif;font-stretch:88%;font-variant-numeric:tabular-nums}
+.brojcanik{grid-column:1;max-width:660px}
+.brojcanik svg{width:100%;display:block;overflow:visible}
+.brojcanik path{cursor:pointer;transition:transform .25s cubic-bezier(.2,.8,.2,1)}
+.brojcanik path:focus-visible{outline:none;stroke:var(--tamno);stroke-width:5}
+.brojcanik text{font-family:Anybody,sans-serif;font-weight:800;pointer-events:none}
+.kartica{grid-column:2;grid-row:1/3;position:sticky;top:90px}
+.kartica canvas{width:100%;max-width:480px;display:block;margin-bottom:26px;transform:rotate(1.6deg)}
+#preuzmi{display:block;margin-top:22px;background:var(--tamno);color:#fff;border:0;border-radius:99px;padding:20px 34px;font:800 20px/1 Anybody,sans-serif}
+#preuzmi:hover{background:#3a1670}
+footer{position:relative;z-index:4;background:var(--noc);padding:110px var(--m) 60px;display:grid;gap:60px}
+.veliko{font-size:clamp(40px,7.2vw,130px);font-stretch:74%}
+footer p:last-child{max-width:46em;font-size:17px}
+
+@media (max-width:820px){
+  #vrh nav{display:none}
+  .znak{font-size:23px}
+  h1{top:13vh;font-size:min(23.5vw,26vh);font-stretch:68%;letter-spacing:-.035em}
+  .uzivo{bottom:auto;top:56vh;max-width:none;right:var(--m)}
+  .poziv{left:var(--m);bottom:4vh;max-width:none}
+  .broj{font-size:23vw}
+  .broj small{display:block;margin:.7em 0 0 .3em}
+  .natpisi{top:12vh;width:86vw}
+  #krug .tekst{top:auto;bottom:3vh;transform:none;width:auto;right:var(--m)}
+  #krug .tekst p{margin:12px 0}
+  h2{font-size:clamp(38px,11.5vw,64px)}
+  .rez{top:11vh}
+  .rez p{margin-top:10px}
+  .mer{top:auto;bottom:calc(4.5vh + 88px);left:var(--m);width:auto;text-align:left}
+  .sat{font-size:56px}
+  #zvuk{bottom:calc(4.5vh + 164px)}
+  #djon,#prijava{grid-template-columns:minmax(0,1fr)}
+  .dt{padding:90px var(--m) 0}
+  .dp{height:78vh;min-height:0}
+  .brojcanik,.kartica{grid-column:1;grid-row:auto;position:static}
+  #pocetak .kom,#krug .kom,#trci .kom,aside.kom{inset:74px var(--m) auto;width:auto;transform:none;font-size:16px}
+}
+/* uspravan ekran (tablet, telefon): planeta je iza teksta, pa svaki natpis dobija tamnu podlogu dok se ne stigne na led */
+@media (max-aspect-ratio:1/1){#brzina .lepi:not(.ledeno) .natpisi div.da::before{content:"";position:absolute;inset:-70px -150px -60px -120px;z-index:-1;background:radial-gradient(closest-side,#0c0724e6 35%,#0c072400)}}
+/* ===== Položen telefon =====
+   ŠTA: ekran je širok, ali visok samo 340 do 430 piksela, pa sve ide manje i u dve kolone: tekst levo, slika desno.
+   ZAŠTO je na kraju fajla: mora da nadjača i pravila za uski ekran, jer je položen telefon nekad uži od 820 piksela. */
+@media (max-height:500px) and (min-aspect-ratio:1/1){
+  body{font-size:16px;line-height:1.4}
+  #vrh{padding-top:10px;padding-bottom:8px}
+  #kom{padding:4px 14px}
+  #pocetak{min-height:0}
+  h1{top:56px;font-size:min(13vw,25vh);font-stretch:85%}
+  h1 span+span{margin-top:-.06em}
+  .uzivo{top:auto;bottom:4vh;right:auto;max-width:43vw}
+  .grad{font-size:30px;margin:2px 0 4px}
+  .poziv{left:auto;right:var(--m);bottom:4vh;max-width:43vw}
+  .natpisi{top:58px;width:42vw}
+  .natpisi b{font-size:27px;margin-bottom:8px}
+  .broj{font-size:24vh;bottom:4vh}
+  .broj small{display:inline;margin:0 0 0 .35em}
+  .oznaka{font-size:17px}
+  #krug .tekst{top:56px;bottom:auto;right:auto;transform:none;width:46vw}
+  h2{font-size:33px}
+  #krug .tekst p{margin:8px 0}
+  input[type=range]{height:38px;margin:0 0 4px}
+  dl{gap:18px}
+  dd{font-size:21px}
+  .rez{top:56px;width:35vw}
+  .rez p{margin-top:8px}
+  .mer{top:56px;bottom:auto;left:auto;right:var(--m);width:34vw;text-align:right}
+  .sat{font-size:42px}
+  .traka{height:12px;margin:10px 0 6px}
+  #drzi{padding:17px 34px;font-size:19px;bottom:4vh}
+  #zvuk{bottom:4vh}
+  #djon{grid-template-columns:1fr 1fr;align-items:start}
+  .dt{padding:74px 0 40px var(--m)}
+  .dp{position:sticky;top:52px;margin-top:52px;height:calc(100vh - 52px);height:calc(100svh - 52px);min-height:0} /* 52 = visina menija, da ne pokrije prste */
+  .vodic{bottom:6px}
+  #prijava{padding-top:84px;padding-bottom:70px}
+  .brojcanik{max-width:440px}
+  .kartica canvas{max-width:340px}
+  #pocetak .kom,#krug .kom,#trci .kom,aside.kom{inset:56px var(--m) auto;width:auto;transform:none;font-size:15px;padding:12px 16px}
+  #djon .kom,#prijava .kom{position:static}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
